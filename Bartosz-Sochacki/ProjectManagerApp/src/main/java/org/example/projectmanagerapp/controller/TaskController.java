@@ -11,18 +11,23 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
+@Tag(name = "task-controller", description = "API do zarządzania zadaniami")
 public class TaskController {
 
     @Autowired
     private TaskRepository taskRepository;
 
     @GetMapping
+    @Operation(summary = "Pobierz wszystkie zadania", description = "Zwraca listę wszystkich zadań w systemie")
     public List<Task> getAllTasks() {
         return taskRepository.findAll();
     }
 
     @PostMapping
-    public Task createTask(@RequestBody Task task) {
+    @Operation(summary = "Utwórz nowe zadanie", description = "Tworzy nowe zadanie w systemie")
+    public Task createTask(
+            @Parameter(description = "Dane nowego zadania", required = true)
+            @RequestBody Task task) {
         return taskRepository.save(task);
     }
 }

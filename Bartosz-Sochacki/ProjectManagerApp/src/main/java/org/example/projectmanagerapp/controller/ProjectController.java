@@ -11,18 +11,23 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
+@Tag(name = "project-controller", description = "API do zarządzania projektami")
 public class ProjectController {
 
     @Autowired
     private ProjectRepository projectRepository;
 
     @GetMapping
+    @Operation(summary = "Pobierz wszystkie projekty", description = "Zwraca listę wszystkich projektów w systemie")
     public List<Project> getAllProjects() {
         return projectRepository.findAll();
     }
 
     @PostMapping
-    public Project createProject(@RequestBody Project project) {
+    @Operation(summary = "Utwórz nowy projekt", description = "Tworzy nowy projekt w systemie")
+    public Project createProject(
+            @Parameter(description = "Dane nowego projektu", required = true)
+            @RequestBody Project project) {
         return projectRepository.save(project);
     }
 }
