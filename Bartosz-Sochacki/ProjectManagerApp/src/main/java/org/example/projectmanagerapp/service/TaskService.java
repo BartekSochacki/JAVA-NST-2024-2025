@@ -36,6 +36,10 @@ public class TaskService {
 
         return taskRepository.save(task);
     }
+    public Task getTaskById(Long id) {
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono zadania o ID: " + id));
+    }
 
     public void deleteTask(Long id) {
         Task task = taskRepository.findById(id)

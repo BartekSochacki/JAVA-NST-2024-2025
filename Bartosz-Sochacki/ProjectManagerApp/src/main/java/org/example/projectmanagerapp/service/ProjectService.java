@@ -34,6 +34,10 @@ public class ProjectService {
 
         return projectRepository.save(project);
     }
+    public Project getProjectById(Long id) {
+        return projectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono projektu o ID: " + id));
+    }
 
     public void deleteProject(Long id) {
         Project project = projectRepository.findById(id)

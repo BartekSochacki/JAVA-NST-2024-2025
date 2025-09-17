@@ -52,4 +52,11 @@ public class UserController {
             @PathVariable Long id) {
         userService.deleteUser(id);
     }
+    @GetMapping("/{id}")
+    @Operation(summary = "Pobierz użytkownika po ID", description = "Zwraca użytkownika o podanym ID")
+    public User getUserById(
+            @Parameter(description = "ID użytkownika do pobrania", required = true)
+            @PathVariable Long id) {
+        return userService.getUserById(id);
+    }
 }

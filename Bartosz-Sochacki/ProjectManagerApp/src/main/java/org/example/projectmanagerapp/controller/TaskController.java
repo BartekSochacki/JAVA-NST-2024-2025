@@ -52,4 +52,11 @@ public class TaskController {
             @PathVariable Long id) {
         taskService.deleteTask(id);
     }
+    @GetMapping("/{id}")
+    @Operation(summary = "Pobierz zadanie po ID", description = "Zwraca zadanie o podanym ID")
+    public Task getTaskById(
+            @Parameter(description = "ID zadania do pobrania", required = true)
+            @PathVariable Long id) {
+        return taskService.getTaskById(id);
+    }
 }

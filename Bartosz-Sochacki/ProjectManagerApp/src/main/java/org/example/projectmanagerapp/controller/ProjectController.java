@@ -52,4 +52,11 @@ public class ProjectController {
             @PathVariable Long id) {
         projectService.deleteProject(id);
     }
+    @GetMapping("/{id}")
+    @Operation(summary = "Pobierz projekt po ID", description = "Zwraca projekt o podanym ID")
+    public Project getProjectById(
+            @Parameter(description = "ID projektu do pobrania", required = true)
+            @PathVariable Long id) {
+        return projectService.getProjectById(id);
+    }
 }
