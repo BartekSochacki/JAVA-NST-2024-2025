@@ -23,4 +23,24 @@ public class TaskService {
     public Task createTask(Task task) {
         return taskRepository.save(task);
     }
+
+    public Task updateTask(Long id, Task taskDetails) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono zadania o ID: " + id));
+
+        task.setTitle(taskDetails.getTitle());
+        task.setDescription(taskDetails.getDescription());
+        task.setTaskType(taskDetails.getTaskType());
+        task.setProject(taskDetails.getProject());
+        task.setPriorityLevel(taskDetails.getPriorityLevel());
+
+        return taskRepository.save(task);
+    }
+
+    public void deleteTask(Long id) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono zadania o ID: " + id));
+
+        taskRepository.delete(task);
+    }
 }

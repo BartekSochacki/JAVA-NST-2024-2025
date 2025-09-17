@@ -23,4 +23,21 @@ public class UserService {
     public User createUser(User user) {
         return userRepository.save(user);
     }
+
+    public User updateUser(Long id, User userDetails) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika o ID: " + id));
+
+        user.setUsername(userDetails.getUsername());
+        user.setProjects(userDetails.getProjects());
+
+        return userRepository.save(user);
+    }
+
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika o ID: " + id));
+
+        userRepository.delete(user);
+    }
 }

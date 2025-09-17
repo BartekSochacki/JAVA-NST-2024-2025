@@ -34,4 +34,22 @@ public class UserController {
             @RequestBody User user) {
         return userService.createUser(user);
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Aktualizuj użytkownika", description = "Aktualizuje istniejącego użytkownika na podstawie ID")
+    public User updateUser(
+            @Parameter(description = "ID użytkownika do aktualizacji", required = true)
+            @PathVariable Long id,
+            @Parameter(description = "Zaktualizowane dane użytkownika", required = true)
+            @RequestBody User userDetails) {
+        return userService.updateUser(id, userDetails);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Usuń użytkownika", description = "Usuwa użytkownika na podstawie ID")
+    public void deleteUser(
+            @Parameter(description = "ID użytkownika do usunięcia", required = true)
+            @PathVariable Long id) {
+        userService.deleteUser(id);
+    }
 }

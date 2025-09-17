@@ -23,4 +23,22 @@ public class ProjectService {
     public Project createProject(Project project) {
         return projectRepository.save(project);
     }
+
+    public Project updateProject(Long id, Project projectDetails) {
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono projektu o ID: " + id));
+
+        project.setName(projectDetails.getName());
+        project.setUsers(projectDetails.getUsers());
+        project.setTasks(projectDetails.getTasks());
+
+        return projectRepository.save(project);
+    }
+
+    public void deleteProject(Long id) {
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono projektu o ID: " + id));
+
+        projectRepository.delete(project);
+    }
 }

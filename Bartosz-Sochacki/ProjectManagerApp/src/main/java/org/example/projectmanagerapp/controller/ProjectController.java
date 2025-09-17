@@ -34,4 +34,22 @@ public class ProjectController {
             @RequestBody Project project) {
         return projectService.createProject(project);
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Aktualizuj projekt", description = "Aktualizuje istniejący projekt na podstawie ID")
+    public Project updateProject(
+            @Parameter(description = "ID projektu do aktualizacji", required = true)
+            @PathVariable Long id,
+            @Parameter(description = "Zaktualizowane dane projektu", required = true)
+            @RequestBody Project projectDetails) {
+        return projectService.updateProject(id, projectDetails);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Usuń projekt", description = "Usuwa projekt na podstawie ID")
+    public void deleteProject(
+            @Parameter(description = "ID projektu do usunięcia", required = true)
+            @PathVariable Long id) {
+        projectService.deleteProject(id);
+    }
 }

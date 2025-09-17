@@ -34,4 +34,22 @@ public class TaskController {
             @RequestBody Task task) {
         return taskService.createTask(task);
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Aktualizuj zadanie", description = "Aktualizuje istniejące zadanie na podstawie ID")
+    public Task updateTask(
+            @Parameter(description = "ID zadania do aktualizacji", required = true)
+            @PathVariable Long id,
+            @Parameter(description = "Zaktualizowane dane zadania", required = true)
+            @RequestBody Task taskDetails) {
+        return taskService.updateTask(id, taskDetails);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Usuń zadanie", description = "Usuwa zadanie na podstawie ID")
+    public void deleteTask(
+            @Parameter(description = "ID zadania do usunięcia", required = true)
+            @PathVariable Long id) {
+        taskService.deleteTask(id);
+    }
 }
