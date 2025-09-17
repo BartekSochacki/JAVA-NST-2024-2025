@@ -39,7 +39,7 @@ class UserControllerTest {
 
     @Test
     void getAllUsers() throws Exception {
-        List<User> users = Arrays.asList(new User(), new User());
+        List<User> users = Arrays.asList(new User("user1"), new User("user2"));
         when(userService.getAllUsers()).thenReturn(users);
 
         mockMvc.perform(get("/api/users"))
@@ -50,7 +50,7 @@ class UserControllerTest {
 
     @Test
     void getUserById() throws Exception {
-        User user = new User();
+        User user = new User("testUser");
         when(userService.getUserById(anyLong())).thenReturn(user);
 
         mockMvc.perform(get("/api/users/1"))
@@ -61,12 +61,12 @@ class UserControllerTest {
 
     @Test
     void createUser() throws Exception {
-        User user = new User();
+        User user = new User("testUser");
         when(userService.createUser(any(User.class))).thenReturn(user);
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"username\":\"testUser\"}"))
                 .andExpect(status().isOk());
 
         verify(userService, times(1)).createUser(any(User.class));
@@ -74,12 +74,12 @@ class UserControllerTest {
 
     @Test
     void updateUser() throws Exception {
-        User user = new User();
+        User user = new User("updatedUser");
         when(userService.updateUser(anyLong(), any(User.class))).thenReturn(user);
 
         mockMvc.perform(put("/api/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"username\":\"updatedUser\"}"))
                 .andExpect(status().isOk());
 
         verify(userService, times(1)).updateUser(eq(1L), any(User.class));

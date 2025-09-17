@@ -1,25 +1,31 @@
 package org.example.projectmanagerapp.service;
 
 import org.example.projectmanagerapp.entity.Project;
+import org.example.projectmanagerapp.entity.User;
 import org.example.projectmanagerapp.repository.ProjectRepository;
+import org.example.projectmanagerapp.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 class ProjectServiceTest {
 
     @Mock
     private ProjectRepository projectRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private ProjectService projectService;
@@ -31,9 +37,10 @@ class ProjectServiceTest {
 
     @Test
     void getAllProjects() {
-        List<Project> projects = new ArrayList<>();
-        projects.add(new Project());
-        projects.add(new Project());
+        Project project1 = new Project("Project 1");
+        Project project2 = new Project("Project 2");
+        List<Project> projects = Arrays.asList(project1, project2);
+
         when(projectRepository.findAll()).thenReturn(projects);
 
         List<Project> result = projectService.getAllProjects();
@@ -43,61 +50,83 @@ class ProjectServiceTest {
     }
 
     @Test
+    void getProjectById() {
+        Project project = new Project("Test Project");
+        project.setId(1L);
+
+        when(projectRepository.findById(anyLong())).thenReturn(Optional.of(project));
+
+        Project result = projectService.getProjectById(1L);
+
+        assertNotNull(result);
+        assertEquals("Test Project", result.getName());
+        verify(projectRepository, times(1)).findById(1L);
+    }
+
+    @Test
     void createProject() {
-        Project project = new Project();
-        project.setName("TestProject");
+        Project project = new Project("New Project");
+
         when(projectRepository.save(any(Project.class))).thenReturn(project);
 
-        Project savedProject = projectService.createProject(project);
+        Project result = projectService.createProject(project);
 
-        assertNotNull(savedProject);
-        assertEquals("TestProject", savedProject.getName());
+        assertNotNull(result);
+        assertEquals("New Project", result.getName());
         verify(projectRepository, times(1)).save(project);
     }
 
     @Test
-    void getProjectById() {
-        Long projectId = 1L;
-        Project project = new Project();
-        project.setName("TestProject");
-        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
-
-        Project foundProject = projectService.getProjectById(projectId);
-
-        assertNotNull(foundProject);
-        assertEquals("TestProject", foundProject.getName());
-        verify(projectRepository, times(1)).findById(projectId);
-    }
-
-    @Test
     void updateProject() {
-        Long projectId = 1L;
-        Project existingProject = new Project();
-        existingProject.setName("OldName");
+        Project existingProject = new Project("Old Name");
+        existingProject.setId(1L);
 
-        Project updatedProject = new Project();
-        updatedProject.setName("NewName");
+        Project updatedProject = new Project("New Name");
 
-        when(projectRepository.findById(projectId)).thenReturn(Optional.of(existingProject));
-        when(projectRepository.save(any(Project.class))).thenReturn(updatedProject);
+        when(projectRepository.findById(anyLong())).thenReturn(Optional.of(existingProject));
+        when(projectRepository.save(any(Project.class))).thenReturn(existingProject);
 
-        Project result = projectService.updateProject(projectId, updatedProject);
+        Project result = projectService.updateProject(1L, updatedProject);
 
         assertNotNull(result);
-        assertEquals("NewName", result.getName());
-        verify(projectRepository, times(1)).findById(projectId);
-        verify(projectRepository, times(1)).save(any(Project.class));
+        assertEquals("New Name", result.getName());
+        verify(projectRepository, times(1)).findById(1L);
+        verify(projectRepository, times(1)).save(existingProject);
     }
 
     @Test
     void deleteProject() {
-        Long projectId = 1L;
-        Project project = new Project();
-        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        Project project = new Project("Test Project");
+        project.setId(1L);
 
-        projectService.deleteProject(projectId);
+        when(projectRepository.findById(anyLong())).thenReturn(Optional.of(project));
+        doNothing().when(projectRepository).delete(any(Project.class));
 
-        verify(projectRepository, times(1)).findById(projectId);
+        projectService.deleteProject(1L);
+
+        verify(projectRepository, times(1)).findById(1L);
         verify(projectRepository, times(1)).delete(project);
+    }
+
+    @Test
+    void assignUserToProject() {
+        Project project = new Project("Test Project");
+        project.setId(1L);
+
+        User user = new User("testUser");
+        user.setId(2L);
+
+        when(projectRepository.findById(anyLong())).thenReturn(Optional.of(project));
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(user));
+        when(projectRepository.save(any(Project.class))).thenReturn(project);
+
+        Project result = projectService.assignUserToProject(1L, 2L);
+
+        assertNotNull(result);
+        assertTrue(result.getUsers().contains(user));
+        assertTrue(user.getProjects().contains(project));
+        verify(projectRepository, times(1)).findById(1L);
+        verify(userRepository, times(1)).findById(2L);
+        verify(projectRepository, times(1)).save(project);
     }
 }

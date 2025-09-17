@@ -1,10 +1,17 @@
 package org.example.projectmanagerapp.entity;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import org.example.projectmanagerapp.priority.PriorityLevel;
 import jakarta.persistence.*;
+import java.util.Objects;
 
 @Entity
 @Table(name = "tasks")
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)
 public class Task {
 
     @Id
@@ -35,7 +42,10 @@ public class Task {
         this.title = title;
         this.description = description;
         this.taskType = taskType;
-        this.project = project;
+        if (project != null) {
+            setProject(project);
+            project.getTasks().add(this);
+        }
     }
 
     public Long getId() {
@@ -84,5 +94,18 @@ public class Task {
 
     public void setPriorityLevel(PriorityLevel priorityLevel) {
         this.priorityLevel = priorityLevel;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Task task = (Task) o;
+        return Objects.equals(id, task.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

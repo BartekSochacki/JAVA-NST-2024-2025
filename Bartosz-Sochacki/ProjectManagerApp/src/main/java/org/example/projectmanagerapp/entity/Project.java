@@ -1,11 +1,18 @@
 package org.example.projectmanagerapp.entity;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
 @Table(name = "projects")
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)
 public class Project {
 
     @Id
@@ -73,5 +80,36 @@ public class Project {
     public void removeUser(User user) {
         this.users.remove(user);
         user.getProjects().remove(this);
+    }
+
+    public void addTask(Task task) {
+        tasks.add(task);
+        if (task.getProject() != this) {
+            task.setProject(this);
+        }
+    }
+
+    public void removeTask(Task task) {
+        this.tasks.remove(task);
+        task.setProject(null);
+    }
+    public void addTaskExplicit(Task task) {
+        this.tasks.add(task);
+        if (task.getProject() != this) {
+            task.setProject(this);
+        }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Project project = (Project) o;
+        return Objects.equals(id, project.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

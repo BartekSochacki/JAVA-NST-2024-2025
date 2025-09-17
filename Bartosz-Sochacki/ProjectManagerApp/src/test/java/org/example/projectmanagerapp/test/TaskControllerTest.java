@@ -1,12 +1,14 @@
 package org.example.projectmanagerapp.controller;
 
+import org.example.projectmanagerapp.entity.Project;
 import org.example.projectmanagerapp.entity.Task;
-import org.example.projectmanagerapp.service.TaskService;
+import org.example.projectmanagerapp.entity.TaskType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.example.projectmanagerapp.service.TaskService;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -39,7 +41,11 @@ class TaskControllerTest {
 
     @Test
     void getAllTasks() throws Exception {
-        List<Task> tasks = Arrays.asList(new Task(), new Task());
+        Project project = new Project("testProject");
+        List<Task> tasks = Arrays.asList(
+                new Task("task1", "desc1", TaskType.HIGH_PRIORITY, project),
+                new Task("task2", "desc2", TaskType.LOW_PRIORITY, project)
+        );
         when(taskService.getAllTasks()).thenReturn(tasks);
 
         mockMvc.perform(get("/api/tasks"))
@@ -50,7 +56,8 @@ class TaskControllerTest {
 
     @Test
     void getTaskById() throws Exception {
-        Task task = new Task();
+        Project project = new Project("testProject");
+        Task task = new Task("testTask", "test description", TaskType.MEDIUM_PRIORITY, project);
         when(taskService.getTaskById(anyLong())).thenReturn(task);
 
         mockMvc.perform(get("/api/tasks/1"))
@@ -61,12 +68,13 @@ class TaskControllerTest {
 
     @Test
     void createTask() throws Exception {
-        Task task = new Task();
+        Project project = new Project("testProject");
+        Task task = new Task("testTask", "test description", TaskType.HIGH_PRIORITY, project);
         when(taskService.createTask(any(Task.class))).thenReturn(task);
 
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"title\":\"testTask\",\"description\":\"test description\",\"taskType\":\"HIGH_PRIORITY\"}"))
                 .andExpect(status().isOk());
 
         verify(taskService, times(1)).createTask(any(Task.class));
@@ -74,12 +82,13 @@ class TaskControllerTest {
 
     @Test
     void updateTask() throws Exception {
-        Task task = new Task();
+        Project project = new Project("testProject");
+        Task task = new Task("updatedTask", "updated description", TaskType.LOW_PRIORITY, project);
         when(taskService.updateTask(anyLong(), any(Task.class))).thenReturn(task);
 
         mockMvc.perform(put("/api/tasks/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"title\":\"updatedTask\",\"description\":\"updated description\",\"taskType\":\"LOW_PRIORITY\"}"))
                 .andExpect(status().isOk());
 
         verify(taskService, times(1)).updateTask(eq(1L), any(Task.class));
